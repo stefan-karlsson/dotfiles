@@ -38,9 +38,10 @@ for profile in default private; do
   fi
 done
 
-# The Developer Shell completes acli once the package is installed, and exports
-# no credential of its own.
-test_assert_file_contains 'acli completion zsh' "$zshrc"
+# Atlassian CLI has no completion command. Calling it during startup prints an
+# error and triggers Powerlevel10k's instant-prompt warning.
+! grep -Fq 'acli completion' "$zshrc"
+# The Developer Shell exports no credential of its own.
 ! grep -Fq 'API_TOKEN' "$zshrc"
 
 # The work identity is recorded once and asked for on the company profile alone.
