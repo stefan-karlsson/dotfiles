@@ -1,3 +1,9 @@
+{{- /* Machine-local hosts live in ~/.ssh/config.d/, which chezmoi does not
+       manage. Include must come before the first Host block to apply to all
+       hosts. Settings read first win, so a local file can override a host
+       defined below. */ -}}
+Include config.d/*
+
 Host github.com
   HostName github.com
   User git
