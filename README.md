@@ -339,8 +339,12 @@ The bootstrap never deletes the local key automatically.
 
 Bootstrap installs GitHub CLI from GitHub's official signed apt repository and
 sets its public defaults to use SSH for Git operations. It also manages GitHub's
-published Ed25519 host key in `~/.ssh/known_hosts`; a bootstrap trusts only that
-pinned public host key. Authenticate interactively after the 1Password SSH
+published Ed25519 host key in `~/.ssh/known_hosts2`, which OpenSSH reads next to
+`~/.ssh/known_hosts`; a bootstrap trusts only that pinned public host key.
+`~/.ssh/known_hosts` itself is left to SSH, so keys it learns survive an apply.
+Machine-local SSH hosts go in `~/.ssh/config.d/`, machine-local shell lines in
+`~/.zshrc.local`, and machine-local mise pins in `~/.config/mise/config.local.toml`.
+chezmoi manages none of these files. Authenticate interactively after the 1Password SSH
 agent is ready:
 
 ```sh

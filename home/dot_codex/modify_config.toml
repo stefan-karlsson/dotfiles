@@ -22,7 +22,8 @@
 {{- $config = set $config "approval_policy" "on-request" -}}
 {{- $config = set $config "approvals_reviewer" "user" -}}
 
-{{- $config = set $config "model" "gpt-6-sol" -}}
+{{- /* No model is pinned: the model chosen on this machine is kept, and a
+       new machine starts with Codex's default. */ -}}
 {{- $config = set $config "model_reasoning_effort" "medium" -}}
 
 {{- /* Workspace access plus the additional paths TWG writes to. */ -}}

@@ -249,6 +249,13 @@ dtcw-atlassian() {
 {{ if eq .load_phase "after-git-aliases" }}zsh_plugin_source {{ .name | quote }} {{ .source_file | quote }}{{ end }}
 {{ end }}
 
+# Machine-local additions, such as completions that internal tools install,
+# live in ~/.zshrc.local, which chezmoi does not manage. Tools that append to
+# ~/.zshrc lose their lines on the next apply; move them there instead.
+if [[ -r "$HOME/.zshrc.local" ]]; then
+  source "$HOME/.zshrc.local"
+fi
+
 # zsh-syntax-highlighting must remain the final plugin sourced by this file.
 {{ range .zsh_plugins.plugins }}
 {{ if eq .load_phase "last" }}zsh_plugin_source {{ .name | quote }} {{ .source_file | quote }}{{ end }}
