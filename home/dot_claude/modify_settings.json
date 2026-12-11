@@ -76,7 +76,6 @@
   "Bash(which:*)",
   "Bash(type:*)",
   "Bash(command -v:*)",
-  "Bash(printenv:*)",
   "Bash(whoami)",
   "Bash(hostname:*)",
   "Bash(uname:*)",
