@@ -24,6 +24,9 @@
 {{- $settings = setValueAtPath (list "editorMode") "normal" $settings -}}
 {{- $settings = setValueAtPath (list "verbose") true $settings -}}
 
+{{- /* Commits carry no Co-Authored-By trailer (team commit rule ES-DEV-007). */ -}}
+{{- $settings = setValueAtPath (list "includeCoAuthoredBy") false $settings -}}
+
 {{- /* Model and effort. No model is pinned, so Claude Code's default applies
        and a new model generation needs no template change. */ -}}
 {{- $settings = setValueAtPath (list "effortLevel") "high" $settings -}}
