@@ -188,6 +188,24 @@ printf '# %s\n' "$expected_source" > "${repository_source_files[onepassword]}"
 configure_repository onepassword
 [[ "$(cat "${repository_source_files[onepassword]}")" == "$expected_source" ]]
 
+github_source="$test_root/sources/github-cli.sources"
+github_legacy_source="$test_root/sources/github-cli.list"
+repository_source_files[github_cli]="$github_source"
+repository_legacy_source_files[github_cli]="$github_legacy_source"
+repository_key_files[github_cli]="$test_root/keyrings/githubcli.gpg"
+repository_marker_files[github_cli]="$test_root/markers/github-cli-stable"
+repository_source github_cli '' deb > "$github_legacy_source"
+repository_source_is_compatible github_cli
+configure_repository github_cli
+[[ ! -e "$github_legacy_source" ]]
+repository_source_matches github_cli
+
+repository_source github_cli "${repository_uris[github_cli]}/" |
+  sed '/^Architectures:/d' > "$github_source"
+repository_source_is_compatible github_cli
+configure_repository github_cli
+repository_source_matches github_cli
+
 dpkg-query() {
   if [[ "$1" == "-W" && "$*" == *'${db:Status-Status}'* ]]; then
     printf 'installed\n'
@@ -261,14 +279,16 @@ grep -Fq 'dpkg could not finish installing 1password' "$test_root/interrupted.ou
 # the branch it was moved off still carries that branch's source file and its
 # package, and neither is the foreign installation the preflight looks for.
 profile_name=company
-forticlient_source="$test_root/sources/repo.fortinet.com.list"
+forticlient_source="$test_root/sources/repo.fortinet.com.sources"
+forticlient_legacy_source="$test_root/sources/repo.fortinet.com.list"
 repository_source_files[forticlient]="$forticlient_source"
+repository_legacy_source_files[forticlient]="$forticlient_legacy_source"
 repository_marker_files[forticlient]="$test_root/markers/forticlient-stable"
 repository_key_files[forticlient]="$test_root/keyrings/repo.fortinet.com.gpg"
 repository_key_fingerprints[forticlient]='fixture-fingerprint'
 mkdir -p "$(dirname "$forticlient_source")" "$(dirname "${repository_marker_files[forticlient]}")"
 touch "${repository_marker_files[forticlient]}"
-repository_source forticlient "${repository_superseded_uris[forticlient]}" > "$forticlient_source"
+repository_source forticlient "${repository_superseded_uris[forticlient]}" deb > "$forticlient_legacy_source"
 
 repository_source_is_superseded forticlient
 if repository_source_is_compatible forticlient; then
@@ -277,14 +297,12 @@ if repository_source_is_compatible forticlient; then
 fi
 repository_source_is_managed forticlient
 
-printf 'deb [arch=amd64] https://packages.example.invalid/forticlient stable non-free\n' \
-  > "$test_root/sources/foreign.list"
-repository_source_files[forticlient]="$test_root/sources/foreign.list"
+repository_source forticlient https://packages.example.invalid/forticlient > "$forticlient_source"
 if repository_source_is_superseded forticlient; then
   printf 'error: an unrelated apt source was read as a superseded branch\n' >&2
   exit 1
 fi
-repository_source_files[forticlient]="$forticlient_source"
+rm "$forticlient_source"
 
 dpkg-query() {
   # Only FortiClient is installed here, so the other repositories that record a
@@ -310,6 +328,7 @@ dpkg() {
 fail_on_unmanaged_repository forticlient
 
 configure_repository forticlient
+[[ ! -e "$forticlient_legacy_source" ]]
 [[ "$(cat "$forticlient_source")" == "$(repository_source forticlient)" ]]
 
 # Once the pinned branch is enrolled, a version it does not carry is a foreign

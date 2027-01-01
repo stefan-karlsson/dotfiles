@@ -143,13 +143,13 @@ key_file = "/etc/apt/keyrings/bruno.gpg"
 key_install = "dearmor_output"
 key_mode = "0644"
 key_fingerprints = ["E598552E09C999055FEFA7159FA6017ECABE0266"]
-source_file = "/etc/apt/sources.list.d/bruno.list"
-source_format = "deb"
+source_file = "/etc/apt/sources.list.d/bruno.sources"
+source_format = "deb822"
 source_suite = "bruno"
-source_architectures = ""
-source_architecture = "amd64"
+source_architectures = "amd64"
+source_architecture = ""
 components = "stable"
-legacy_source_files = []
+legacy_source_files = ["/etc/apt/sources.list.d/bruno.list"]
 marker_file = "/var/lib/chezmoi/bruno-stable"
 package_names = ["bruno"]
 command_bindings = ["bruno:bruno"]
@@ -169,13 +169,13 @@ key_file = "/etc/apt/keyrings/githubcli-archive-keyring.gpg"
 key_install = "raw_tee"
 key_mode = "0644"
 key_fingerprints = ["2C6106201985B60E6C7AC87323F3D4EA75716059", "7F38BBB59D064DBCB3D84D725612B36462313325"]
-source_file = "/etc/apt/sources.list.d/github-cli.list"
-source_format = "deb"
+source_file = "/etc/apt/sources.list.d/github-cli.sources"
+source_format = "deb822"
 source_suite = "stable"
-source_architectures = ""
-source_architecture = "amd64"
+source_architectures = "amd64"
+source_architecture = ""
 components = "main"
-legacy_source_files = []
+legacy_source_files = ["/etc/apt/sources.list.d/github-cli.list"]
 marker_file = "/var/lib/chezmoi/github-cli-stable"
 package_names = ["gh"]
 command_bindings = ["gh:gh"]
@@ -283,13 +283,13 @@ key_file = "/usr/share/keyrings/repo.fortinet.com.gpg"
 key_install = "dearmor_output"
 key_mode = ""
 key_fingerprints = ["264E114C6911D08D3BA6CE6C18AC26395E54716D"]
-source_file = "/etc/apt/sources.list.d/repo.fortinet.com.list"
-source_format = "deb"
+source_file = "/etc/apt/sources.list.d/repo.fortinet.com.sources"
+source_format = "deb822"
 source_suite = "stable"
 source_architectures = "amd64"
 source_architecture = ""
 components = "non-free"
-legacy_source_files = []
+legacy_source_files = ["/etc/apt/sources.list.d/repo.fortinet.com.list"]
 # The superseded branch. A laptop carrying its FortiClient is moved onto the
 # pinned branch by the next apply.
 superseded_uris = ["https://repo.fortinet.com/repo/forticlient/8.0/ubuntu/"]
@@ -613,15 +613,15 @@ key_file = "/etc/apt/keyrings/kubernetes-apt-keyring.gpg"
 key_install = "dearmor_output"
 key_mode = "0644"
 key_fingerprints = ["DE15B14486CD377B9E876E1A234654DA9A296436"]
-source_file = "/etc/apt/sources.list.d/kubernetes.list"
-source_format = "deb"
+source_file = "/etc/apt/sources.list.d/kubernetes.sources"
+source_format = "deb822"
 source_architectures = "amd64"
 source_architecture = ""
 source_suite = "/"
 components = ""
 # The apt pin that briefly held kubectl to this channel. Dropped, so it is
 # removed from a laptop that has one. See ADR 0008.
-legacy_source_files = ["/etc/apt/preferences.d/kubernetes.pref"]
+legacy_source_files = ["/etc/apt/sources.list.d/kubernetes.list", "/etc/apt/preferences.d/kubernetes.pref"]
 # Microsoft's Ubuntu channel, enrolled on a company laptop for the Intune Portal,
 # also carries kubectl. Both channels are enrolled and key-pinned here, their
 # builds are of the same upstream release, and whichever apt ranks highest is the
@@ -646,13 +646,13 @@ key_file = "/usr/share/keyrings/helm.gpg"
 key_install = "dearmor_output"
 key_mode = "0644"
 key_fingerprints = ["DDF78C3E6EBB2D2CC223C95C62BA89D07698DBC6"]
-source_file = "/etc/apt/sources.list.d/helm-stable-debian.list"
-source_format = "deb"
+source_file = "/etc/apt/sources.list.d/helm-stable-debian.sources"
+source_format = "deb822"
 source_architectures = "amd64"
 source_architecture = ""
 source_suite = "any"
 components = "main"
-legacy_source_files = ["/etc/apt/sources.list.d/helm-stable-debian.sources"]
+legacy_source_files = ["/etc/apt/sources.list.d/helm-stable-debian.list"]
 marker_file = "/var/lib/chezmoi/helm-stable"
 package_names = ["helm"]
 command_bindings = ["helm:helm"]
@@ -668,8 +668,7 @@ name = "atlassian_cli"
 profile = "company"
 label = "Atlassian CLI Stable"
 # Atlassian's own apt channel for acli, enrolled the way its Linux install guide
-# enrolls it, down to the one-line source file and the keyring path it writes, so
-# a laptop that followed that guide by hand is the same laptop this manages. See
+# enrolls it, with the same URI and keyring path. See
 # ADR 0008. The channel is preferred over the bare binary the same vendor offers
 # at a "latest" URL, which pins nothing and updates itself never.
 repository_uri = "https://acli.atlassian.com/linux/deb"
@@ -680,13 +679,13 @@ key_mode = "0644"
 # The primary key of Atlassian's Debian release signer, which is what signs this
 # channel's InRelease.
 key_fingerprints = ["A99C71D268433EDC13CC885FFA73568DB7ADDBBB"]
-source_file = "/etc/apt/sources.list.d/acli.list"
-source_format = "deb"
+source_file = "/etc/apt/sources.list.d/acli.sources"
+source_format = "deb822"
 source_suite = "stable"
-source_architectures = ""
-source_architecture = "amd64"
+source_architectures = "amd64"
+source_architecture = ""
 components = "main"
-legacy_source_files = []
+legacy_source_files = ["/etc/apt/sources.list.d/acli.list"]
 marker_file = "/var/lib/chezmoi/atlassian-cli-stable"
 package_names = ["acli"]
 command_bindings = ["acli:acli"]
@@ -711,13 +710,13 @@ key_file = "/etc/apt/keyrings/dbeaver-archive-keyring.gpg"
 key_install = "dearmor_output"
 key_mode = "0644"
 key_fingerprints = ["BDFB19F681514B43875D16FA132C13A8A330F403"]
-source_file = "/etc/apt/sources.list.d/dbeaver.list"
-source_format = "deb"
+source_file = "/etc/apt/sources.list.d/dbeaver.sources"
+source_format = "deb822"
 source_suite = "/"
 source_architectures = "amd64"
 source_architecture = ""
 components = ""
-legacy_source_files = []
+legacy_source_files = ["/etc/apt/sources.list.d/dbeaver.list"]
 marker_file = "/var/lib/chezmoi/dbeaver-stable"
 package_names = ["dbeaver-ce"]
 command_bindings = []
@@ -732,7 +731,7 @@ auxiliary_policy_file = ""
 name = "hashicorp"
 label = "HashiCorp Stable"
 # Enrolled the way HashiCorp's own Linux install steps enroll it, down to the
-# keyring path and the one-line source file they write. See ADR 0008. The channel
+# URI and keyring path. See ADR 0008. The channel
 # carries the current Terraform release, so an apply upgrades Terraform the way it
 # upgrades any other apt package.
 repository_uri = "https://apt.releases.hashicorp.com"
@@ -744,13 +743,13 @@ key_file = "/usr/share/keyrings/hashicorp-archive-keyring.gpg"
 key_install = "dearmor_output"
 key_mode = ""
 key_fingerprints = ["D55C0D1AC78A8D8126CB631CFC9CA96ACA026560"]
-source_file = "/etc/apt/sources.list.d/hashicorp.list"
-source_format = "deb"
+source_file = "/etc/apt/sources.list.d/hashicorp.sources"
+source_format = "deb822"
 source_suite = "resolute"
-source_architectures = ""
-source_architecture = "amd64"
+source_architectures = "amd64"
+source_architecture = ""
 components = "main"
-legacy_source_files = []
+legacy_source_files = ["/etc/apt/sources.list.d/hashicorp.list"]
 marker_file = "/var/lib/chezmoi/hashicorp-stable"
 package_names = ["terraform"]
 command_bindings = ["terraform:terraform"]

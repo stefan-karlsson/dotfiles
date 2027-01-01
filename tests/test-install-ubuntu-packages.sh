@@ -63,7 +63,7 @@ grep -Fq '[microsoft_edge]="/usr/share/keyrings/microsoft-edge.gpg"' "$installer
 # Microsoft's Ubuntu channel also carries kubectl, so either enrolled channel may
 # supply it, and the apt pin that briefly held it to one of them is removed.
 grep -Fq '[kubernetes]="true"' "$installer"
-grep -Fq '[kubernetes]="/etc/apt/preferences.d/kubernetes.pref"' "$installer"
+grep -Fq '[kubernetes]="/etc/apt/sources.list.d/kubernetes.list /etc/apt/preferences.d/kubernetes.pref"' "$installer"
 # Microsoft's own installer, and Edge's postinstall script, enroll these channels
 # as .list files, which apt reads alongside the managed sources.
 grep -Fq '[microsoft_prod]="/etc/apt/sources.list.d/microsoft-prod.list"' "$installer"
@@ -94,6 +94,7 @@ sed \
   -e "s|/etc/apt/sources.list.d/vscode.sources|$test_root/etc/apt/sources.list.d/vscode.sources|" \
   -e "s|/etc/apt/sources.list.d/google-chrome.sources|$test_root/etc/apt/sources.list.d/google-chrome.sources|" \
   -e "s|/etc/apt/sources.list.d/github-cli.list|$test_root/etc/apt/sources.list.d/github-cli.list|" \
+  -e "s|/etc/apt/sources.list.d/github-cli.sources|$test_root/etc/apt/sources.list.d/github-cli.sources|" \
   -e "s|/etc/apt/sources.list.d/1password.sources|$test_root/etc/apt/sources.list.d/1password.sources|" \
   -e "s|/var/lib/chezmoi/vscode-stable|$test_root/vscode-stable|" \
   -e "s|/var/lib/chezmoi/google-chrome-stable|$test_root/google-chrome-stable|" \
