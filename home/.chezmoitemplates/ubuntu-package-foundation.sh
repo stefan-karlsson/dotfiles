@@ -421,7 +421,13 @@ repository_key_is_valid() {
   local expected_fingerprints=()
 
   [[ -s "${key_file}" ]] || return 1
-  fingerprints="$(gpg --batch --quiet --show-keys --with-colons "${key_file}" 2>/dev/null | awk -F: '$1 == "fpr" { print $10 }')" || return 1
+  # A renewed key can keep the same fingerprint as the expired copy.
+  fingerprints="$(gpg --batch --quiet --show-keys --with-colons "${key_file}" 2>/dev/null |
+    awk -F: '
+      $1 == "pub" { primary_expired = ($2 == "e"); key_expired = primary_expired }
+      $1 == "sub" { key_expired = primary_expired || ($2 == "e") }
+      $1 == "fpr" && !key_expired { print $10 }
+    ')" || return 1
   read -r -a expected_fingerprints <<< "${repository_key_fingerprints[$repository_name]}"
   for expected_fingerprint in "${expected_fingerprints[@]}"; do
     grep -Fqx "${expected_fingerprint}" <<<"${fingerprints}" && return 0

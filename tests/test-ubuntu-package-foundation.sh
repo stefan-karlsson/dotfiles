@@ -137,7 +137,11 @@ gpg() {
   local output_file=""
 
   if [[ " $* " == *" --show-keys "* ]]; then
-    grep -Fq 'valid-key' "${@: -1}" || return 1
+    case "$(cat "${@: -1}")" in
+      valid-key) printf 'pub:-:\n' ;;
+      expired-key) printf 'pub:e:\n' ;;
+      *) return 1 ;;
+    esac
     printf 'fpr:::::::::fixture-fingerprint:\n'
     return 0
   fi
@@ -169,6 +173,10 @@ curl_count_before="$(wc -l < "$curl_log")"
 configure_repository onepassword
 curl_count_after="$(wc -l < "$curl_log")"
 [[ "$curl_count_before" == "$curl_count_after" ]]
+
+printf 'expired-key\n' > "${repository_key_files[onepassword]}"
+configure_repository onepassword
+[[ "$(cat "${repository_key_files[onepassword]}")" == 'valid-key' ]]
 
 printf 'corrupt-key\n' > "${repository_key_files[onepassword]}"
 configure_repository onepassword
