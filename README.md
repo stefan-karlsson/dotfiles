@@ -56,11 +56,10 @@ JetBrains' official stable Snap channel; FortiClient uses Fortinet's official
 signed apt repository. Applying a profile never removes applications installed
 by another profile.
 
-FortiClient is pinned to the branch the company FortiClient EMS manages, currently
-7.2. An EMS registers an endpoint on its own branch and turns a newer one away with
-`FCT version is not supported`. An apply that finds a superseded branch's package
-purges it before installing the pinned branch's version; register to the company EMS
-again afterwards. The pin moves when the company EMS moves.
+FortiClient tracks the latest stable package on the newest branch verified with
+the company FortiClient EMS, currently 7.4. APT installs patch updates from that
+branch. When moving a newer client back to the supported branch, chezmoi purges
+the newer package. Register with the company EMS again after that reinstall.
 
 The Intune Portal comes from Microsoft's package channel for this Ubuntu release,
 enrolled the way Microsoft's own Intune installer enrolls it; no vendor installer

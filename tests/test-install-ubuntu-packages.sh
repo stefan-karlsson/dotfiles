@@ -41,8 +41,8 @@ grep -Fq 'http://debian.usebruno.com/' "$installer"
 grep -Fq 'https://apt.releases.hashicorp.com' "$installer"
 # FortiClient is pinned to the branch the company EMS manages, and the branch it
 # was moved off is kept so an apply can replace what that branch installed.
-grep -Fq 'https://repo.fortinet.com/repo/forticlient/7.2/ubuntu/' "$installer"
-grep -Fq '[forticlient]="https://repo.fortinet.com/repo/forticlient/8.0/ubuntu/"' "$installer"
+grep -Fq '[forticlient]="https://repo.fortinet.com/repo/forticlient/7.4/ubuntu/"' "$installer"
+grep -Fq '[forticlient]="https://repo.fortinet.com/repo/forticlient/8.0/ubuntu/ https://repo.fortinet.com/repo/forticlient/7.2/ubuntu/"' "$installer"
 grep -Fq 'remove_superseded_repository_packages' "$installer"
 
 # The Intune Portal and the Edge it depends on belong to the company laptop only.

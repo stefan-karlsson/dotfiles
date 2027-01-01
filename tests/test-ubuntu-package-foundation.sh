@@ -288,7 +288,7 @@ repository_key_files[forticlient]="$test_root/keyrings/repo.fortinet.com.gpg"
 repository_key_fingerprints[forticlient]='fixture-fingerprint'
 mkdir -p "$(dirname "$forticlient_source")" "$(dirname "${repository_marker_files[forticlient]}")"
 touch "${repository_marker_files[forticlient]}"
-repository_source forticlient "${repository_superseded_uris[forticlient]}" deb > "$forticlient_legacy_source"
+repository_source forticlient 'https://repo.fortinet.com/repo/forticlient/8.0/ubuntu/' deb > "$forticlient_legacy_source"
 
 repository_source_is_superseded forticlient
 if repository_source_is_compatible forticlient; then
@@ -317,7 +317,7 @@ dpkg-query() {
   fi
 }
 apt-cache() {
-  printf 'forticlient | 7.2.14.1042 | %s stable/non-free amd64 Packages\n' \
+  printf 'forticlient | 7.4.9.1939 | %s stable/non-free amd64 Packages\n' \
     "${repository_uris[forticlient]}"
 }
 dpkg() {
@@ -349,8 +349,17 @@ grep -Fqx 'purge --yes forticlient' "$apt_get_log"
 
 # The pinned branch's own version is left alone, so a later apply is not a
 # reinstall of what is already there.
-forticlient_installed_version=7.2.14.1042
+forticlient_installed_version=7.4.9.1939
 : > "$apt_get_log"
+remove_superseded_repository_packages
+[[ ! -s "$apt_get_log" ]]
+
+# An older client can upgrade in place without a purge.
+forticlient_installed_version=7.2.14.1042
+repository_source forticlient 'https://repo.fortinet.com/repo/forticlient/7.2/ubuntu/' > "$forticlient_source"
+repository_source_is_superseded forticlient
+fail_on_unmanaged_repository forticlient
+configure_repository forticlient
 remove_superseded_repository_packages
 [[ ! -s "$apt_get_log" ]]
 
