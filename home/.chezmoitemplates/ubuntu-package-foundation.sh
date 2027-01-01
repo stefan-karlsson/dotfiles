@@ -91,7 +91,7 @@ declare -A repository_source_suites=(
 )
 declare -A repository_components=(
 {{- range .packages.ubuntu.repositories }}
-  [{{ .name }}]={{ .components | default "main" | quote }}
+  [{{ .name }}]={{ .components | quote }}
 {{- end }}
 )
 declare -A repository_marker_files=(

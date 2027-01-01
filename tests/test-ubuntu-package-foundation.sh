@@ -206,6 +206,17 @@ repository_source_is_compatible github_cli
 configure_repository github_cli
 repository_source_matches github_cli
 
+kubernetes_source="$test_root/sources/kubernetes.sources"
+repository_source_files[kubernetes]="$kubernetes_source"
+printf '%s\n' \
+  'Types: deb' \
+  'URIs: https://pkgs.k8s.io/core:/stable:/v1.36/deb/' \
+  'Suites: /' \
+  "Components: " \
+  'Signed-By: /etc/apt/keyrings/kubernetes-apt-keyring.gpg' \
+  > "$kubernetes_source"
+repository_source_is_compatible kubernetes
+
 dpkg-query() {
   if [[ "$1" == "-W" && "$*" == *'${db:Status-Status}'* ]]; then
     printf 'installed\n'
