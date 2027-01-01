@@ -16,12 +16,6 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - name: Check chezmoi version gate
-        run: |
-          bootstrap_version=$(awk -F '"' '/^readonly CHEZMOI_VERSION=/{print $2}' install.sh)
-          source_version=$(tr -d '[:space:]' < home/.chezmoiversion)
-          test "$bootstrap_version" = "$source_version"
-
       - name: Install pinned chezmoi
         run: |
           mkdir -p "$RUNNER_TEMP/bin"

@@ -48,8 +48,8 @@ is still installed stays.
 The default profile installs the shared developer foundation, including tmux,
 AWS CLI v2, Claude Code, the .NET 10 SDK, Docker Engine, Bruno, `kubectl`, Helm, k9s,
 `kubectx`, `kubens`, Terraform, the Grafana CLI (`gcx`), MongoDB Compass, DevToys with its
-CLI, and NoSQL Workbench for DynamoDB. The private profile adds Spotify, Obsidian, and
-and Discord; the company profile adds Slack, diagrams.net Desktop,
+CLI, NoSQL Workbench for DynamoDB, Obsidian, and Discord. The private profile
+adds Spotify. The company profile adds Slack, diagrams.net Desktop,
 DBeaver Community, Rider, FortiClient, the GitLab CLI, the Atlassian CLI, the
 Microsoft Intune Portal with Microsoft Edge, and the Huntress EDR agent. Rider is installed from
 JetBrains' official stable Snap channel; FortiClient uses Fortinet's official
@@ -78,10 +78,17 @@ laptop gets the Kubernetes project's build. Both channels are enrolled and
 key-pinned here and both track the same upstream release, and `kubectl` is declared
 as a shared package rather than held to one channel by an apt preference.
 
-Slack uses the official Linux beta package; the other desktop packages use their
-official apt repository or `.deb` source. Account sign-in, credentials, vaults, workspaces,
-and personal application preferences remain manual. Applications do not start
-automatically at login.
+Slack uses the vendor's APT repository. Snap updates chezmoi, Obsidian, draw.io,
+Discord, and Rider. Discord is packaged by Snapcrafters.
+
+On machines with an existing Obsidian, draw.io, or Discord `.deb`, chezmoi keeps
+that installation until you migrate it. Install the matching Snap, verify that it
+can open your files and settings, then remove the old package without purging
+its configuration. Obsidian uses the same home directory. For draw.io and
+Discord, close the app and copy its config from `~/.config` to the corresponding
+`~/snap/<app>/current/.config` directory. Discord may ask you to sign in again.
+If `~/.local/bin/chezmoi` takes precedence over `/snap/bin/chezmoi`, archive the
+old executable after verifying the Snap points to your existing checkout.
 
 The Huntress EDR agent is installed on the company profile from the vendor
 installer this repository ships verbatim at

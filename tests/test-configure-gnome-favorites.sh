@@ -33,6 +33,12 @@ case "$1" in
 esac
 STUB
 
+test_stub_command snap - <<'STUB'
+[[ "$1" == list && "${MIGRATED_SNAPS:-}" == yes ]]
+STUB
+
+test_stub_command dpkg-query false
+
 configure_favorites() {
   local script="$1"
 
@@ -65,5 +71,9 @@ for profile in "${test_profiles[@]}"; do
   configure_favorites "${script}"
   test_assert_not_called 'gsettings set'
 done
+
+printf '%s\n' "['obsidian.desktop', 'existing.desktop', 'drawio.desktop']" >"${test_root}/favorites"
+MIGRATED_SNAPS=yes configure_favorites "$(test_render_template "${installer}" company)"
+test_assert_file_contains "['obsidian_obsidian.desktop', 'existing.desktop', 'drawio_drawio.desktop'" "${test_root}/favorites"
 
 printf 'GNOME favorites configuration checks passed\n'

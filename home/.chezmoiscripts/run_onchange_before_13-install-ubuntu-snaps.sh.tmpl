@@ -12,25 +12,33 @@ case "${profile_name}" in
 esac
 
 snap_specs=(
-{{- range $profile, $snap_names := .packages.ubuntu.profile_snaps }}
-  {{- range $snap_name := $snap_names }}
-  {{ printf "%s|%s" $snap_name $profile | quote }}
-  {{- end }}
+{{- range .packages.ubuntu.snaps }}
+  {{ printf "%s|%s|%v|%s" .name (get . "profile" | default "default") (get . "classic" | default false) (get . "legacy_deb" | default "") | quote }}
 {{- end }}
 )
 
-for snap_spec in "${snap_specs[@]}"; do
-  IFS='|' read -r snap_name snap_profile <<<"${snap_spec}"
-  [[ "${snap_profile}" == "${profile_name}" ]] || continue
+command -v snap >/dev/null 2>&1 ||
+  fail "snapd is unavailable; install the shared Ubuntu packages before installing Snaps"
 
-  command -v snap >/dev/null 2>&1 ||
-    fail "snapd is unavailable; install the company profile's snapd package before installing ${snap_name}"
+for snap_spec in "${snap_specs[@]}"; do
+  IFS='|' read -r snap_name snap_profile classic legacy_deb <<<"${snap_spec}"
+  [[ "${snap_profile}" == default || "${snap_profile}" == "${profile_name}" ]] || continue
+
   if snap list "${snap_name}" >/dev/null 2>&1; then
-    printf '%s is already installed through the stable Snap channel.\n' "${snap_name}"
+    printf '%s is already installed through Snap.\n' "${snap_name}"
+    continue
+  fi
+  if [[ -n "${legacy_deb}" ]] &&
+    dpkg-query -W -f='${db:Status-Status}' "${legacy_deb}" 2>/dev/null | grep -Fxq installed; then
+    printf 'warning: %s is installed as a .deb; migrate its app data before switching to Snap\n' "${legacy_deb}" >&2
     continue
   fi
 
-  printf 'Installing %s from the official stable Snap channel\n' "${snap_name}"
-  sudo snap install "${snap_name}" --classic
+  options=(--channel=latest/stable)
+  if [[ "${classic}" == true ]]; then
+    options+=(--classic)
+  fi
+  printf 'Installing %s from the stable Snap channel\n' "${snap_name}"
+  sudo snap install "${snap_name}" "${options[@]}"
 done
 {{- end -}}

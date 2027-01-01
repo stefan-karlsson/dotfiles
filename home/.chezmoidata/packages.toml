@@ -50,6 +50,7 @@ apt = [
   "python3",
   "qt6-wayland",
   "ripgrep",
+  "snapd",
   "mise",
   "ninja-build",
   "terraform",
@@ -67,7 +68,7 @@ apt = [
 # apt-get install, the way an open Chrome, VS Code or DBeaver does. Their
 # update is skipped with a warning instead of failing the whole apply when
 # they are running.
-guarded_apt = ["code", "google-chrome-stable", "microsoft-edge-stable", "1password", "spotify-client", "dbeaver-ce"]
+guarded_apt = ["code", "google-chrome-stable", "microsoft-edge-stable", "1password", "spotify-client", "dbeaver-ce", "slack-desktop"]
 
 [packages.dotnet]
 sdk_version = "10.0.301"
@@ -77,10 +78,26 @@ private = ["spotify-client"]
 # Microsoft Edge accompanies the Intune Portal: the vendor installer treats it as
 # a dependency, and device compliance sign-in goes through it. It does not become
 # the system browser.
-company = ["acli", "snapd", "forticlient", "intune-portal", "microsoft-edge-stable", "dbeaver-ce"]
+company = ["acli", "slack-desktop", "forticlient", "intune-portal", "microsoft-edge-stable", "dbeaver-ce"]
 
-[packages.ubuntu.profile_snaps]
-company = ["rider"]
+[[packages.ubuntu.snaps]]
+name = "obsidian"
+classic = true
+legacy_deb = "obsidian"
+
+[[packages.ubuntu.snaps]]
+name = "discord"
+legacy_deb = "discord"
+
+[[packages.ubuntu.snaps]]
+name = "drawio"
+profile = "company"
+legacy_deb = "draw.io"
+
+[[packages.ubuntu.snaps]]
+name = "rider"
+profile = "company"
+classic = true
 
 [[packages.ubuntu.repositories]]
 name = "vscode"
@@ -369,13 +386,40 @@ auxiliary_key_file = ""
 auxiliary_policy_url = ""
 auxiliary_policy_file = ""
 
+[[packages.ubuntu.repositories]]
+name = "slack"
+profile = "company"
+label = "Slack Stable"
+repository_uri = "https://packagecloud.io/slacktechnologies/slack/debian/"
+key_url = "https://packagecloud.io/slacktechnologies/slack/gpgkey"
+key_file = "/etc/apt/trusted.gpg.d/slack-desktop.gpg"
+key_install = "dearmor_output"
+key_mode = "0644"
+key_fingerprints = ["DB085A08CA13B8ACB917E0F6D938EC0D038651BD", "D537997ABE0E1079C0E8EBD6C6ABDCF64DB9A0B2"]
+source_file = "/etc/apt/sources.list.d/slack.sources"
+source_format = "deb822"
+source_suite = "jessie"
+source_architectures = "amd64"
+source_architecture = ""
+components = "main"
+legacy_source_files = ["/etc/apt/sources.list.d/slack.list"]
+marker_file = "/var/lib/chezmoi/slack-stable"
+package_names = ["slack-desktop"]
+command_bindings = ["slack:slack-desktop"]
+command_labels = ["slack:Slack"]
+adopt_existing = true
+auxiliary_key_url = ""
+auxiliary_key_file = ""
+auxiliary_policy_url = ""
+auxiliary_policy_file = ""
+
 [[packages.ubuntu.deb_artifacts]]
 name = "k9s"
 label = "k9s"
 package_name = "k9s"
-version = "0.51.0"
-url = "https://github.com/derailed/k9s/releases/download/v0.51.0/k9s_linux_amd64.deb"
-sha256 = "56b539a509eb2d6357cf4f575ed38c089f0e4880c95f79a70196b54f14954908"
+version = "0.60.0"
+url = "https://github.com/derailed/k9s/releases/download/v0.60.0/k9s_linux_amd64.deb"
+sha256 = "f597c9a94fbf76b299f468c407dfd9bb873942054197adac36f03fa9d791930a"
 marker_file = "/var/lib/chezmoi/k9s-stable"
 snap_name = "k9s"
 flatpak_id = ""
@@ -385,62 +429,12 @@ command_name = "k9s"
 name = "docker-desktop"
 label = "Docker Desktop"
 package_name = "docker-desktop"
-version = "4.82.0"
-url = "https://desktop.docker.com/linux/main/amd64/233772/docker-desktop-amd64.deb"
-sha256 = "4d27b37bfe3f5fceafdf9ffd1db07006d3388e823567dc64c8aa04a6f5c738d9"
+version = "4.103.0-249122"
+url = "https://desktop.docker.com/linux/main/amd64/249122/docker-desktop-amd64.deb"
+sha256 = "fb26576409a815f89f5e3ecb2fcb9988dbd371dc989870b7582c74af6ef5e06c"
 marker_file = "/var/lib/chezmoi/docker-desktop-stable"
 snap_name = ""
 flatpak_id = ""
-command_name = ""
-
-[[packages.ubuntu.deb_artifacts]]
-name = "slack"
-profile = "company"
-label = "Slack Linux"
-package_name = "slack-desktop"
-version = "4.50.143"
-url = "https://downloads.slack-edge.com/desktop-releases/linux/x64/4.50.143/slack-desktop-4.50.143-amd64.deb"
-sha256 = ""
-marker_file = "/var/lib/chezmoi/slack-stable"
-snap_name = "slack"
-flatpak_id = "com.slack.Slack"
-command_name = ""
-
-[[packages.ubuntu.deb_artifacts]]
-name = "obsidian"
-label = "Obsidian"
-package_name = "obsidian"
-version = "1.12.7"
-url = "https://github.com/obsidianmd/obsidian-releases/releases/download/v1.12.7/obsidian_1.12.7_amd64.deb"
-sha256 = "3644e3ef19bcd23db4d17f7c73311b5245429391a2a48b361da93375f59712b0"
-marker_file = "/var/lib/chezmoi/obsidian-stable"
-snap_name = "obsidian"
-flatpak_id = "md.obsidian.Obsidian"
-command_name = ""
-
-[[packages.ubuntu.deb_artifacts]]
-name = "drawio"
-profile = "company"
-label = "diagrams.net Desktop"
-package_name = "draw.io"
-version = "30.3.6"
-url = "https://github.com/jgraph/drawio-desktop/releases/download/v30.3.6/drawio-amd64-30.3.6.deb"
-sha256 = "4df35ffe4cd7b2652771d9e55fc4e0ad4fb7bf55fbfab303da7c86b83af2dd82"
-marker_file = "/var/lib/chezmoi/drawio-stable"
-snap_name = "drawio"
-flatpak_id = ""
-command_name = ""
-
-[[packages.ubuntu.deb_artifacts]]
-name = "discord"
-label = "Discord Stable"
-package_name = "discord"
-version = "1.0.146"
-url = "https://stable.dl2.discordapp.net/apps/linux/1.0.146/discord-1.0.146.deb"
-sha256 = ""
-marker_file = "/var/lib/chezmoi/discord-stable"
-snap_name = "discord"
-flatpak_id = "com.discordapp.Discord"
 command_name = ""
 
 [[packages.ubuntu.deb_artifacts]]
@@ -473,11 +467,11 @@ name = "glab"
 profile = "company"
 label = "GitLab CLI"
 package_name = "glab"
-version = "1.112.0"
+version = "1.141.0"
 # GitLab publishes the CLI through its own generic package registry, and the
 # checksum comes from the checksums.txt of the same release.
-url = "https://gitlab.com/api/v4/projects/gitlab-org%2Fcli/packages/generic/glab/1.112.0/glab_1.112.0_linux_amd64.deb"
-sha256 = "71eb77a13dd57f3add103e979b20dbd9f4730bcaf9501ae2e8ac14cb4585c707"
+url = "https://gitlab.com/api/v4/projects/gitlab-org%2Fcli/packages/generic/glab/1.141.0/glab_1.141.0_linux_amd64.deb"
+sha256 = "c9891fa7d9a5c8a68dfc5e2434f0dac48351ac2b7bfd4b00a4d7a5538bae5ed9"
 marker_file = "/var/lib/chezmoi/glab-stable"
 snap_name = "glab"
 flatpak_id = ""
@@ -487,11 +481,11 @@ command_name = "glab"
 name = "mongodb-compass"
 label = "MongoDB Compass"
 package_name = "mongodb-compass"
-version = "1.49.14"
-url = "https://downloads.mongodb.com/compass/mongodb-compass_1.49.14_amd64.deb"
+version = "1.55.0"
+url = "https://downloads.mongodb.com/compass/mongodb-compass_1.55.0_amd64.deb"
 # MongoDB publishes a detached signature for Compass, and no checksum.
 sha256 = ""
-signature_url = "https://downloads.mongodb.com/compass/mongodb-compass_1.49.14_amd64.deb.sig"
+signature_url = "https://downloads.mongodb.com/compass/mongodb-compass_1.55.0_amd64.deb.sig"
 signature_key_url = "https://pgp.mongodb.com/compass.asc"
 signature_key_fingerprint = "AB1B92FFBE0D3740425DAD16A8130EC3F9F5F923"
 marker_file = "/var/lib/chezmoi/mongodb-compass-stable"
