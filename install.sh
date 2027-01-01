@@ -2,11 +2,10 @@
 
 set -eu
 
-readonly CHEZMOI_VERSION="2.71.0"
 readonly DOTFILES_REPO="${DOTFILES_REPO:-https://github.com/stefan-karlsson/dotfiles.git}"
 readonly DOTFILES_BRANCH="${DOTFILES_BRANCH:-main}"
 readonly SOURCE_DIR="${HOME}/.local/share/chezmoi"
-readonly BIN_DIR="${HOME}/.local/bin"
+readonly CHEZMOI_BIN="/snap/bin/chezmoi"
 readonly PROFILE_PROMPT="Which bootstrap profile should be active?"
 
 profile_argument=""
@@ -79,18 +78,6 @@ parse_arguments() {
     fail "cannot combine --profile with --switch-profile"
 }
 
-download() {
-  url="$1"
-
-  if command -v curl >/dev/null 2>&1; then
-    curl -fsLS "${url}"
-  elif command -v wget >/dev/null 2>&1; then
-    wget -qO- "${url}"
-  else
-    fail "curl or wget is required to start the bootstrap"
-  fi
-}
-
 require_ubuntu_2604() {
   [ -r /etc/os-release ] || fail "cannot identify the operating system"
   # shellcheck disable=SC1091
@@ -111,17 +98,20 @@ install_prerequisites() {
     gpg \
     jq \
     openssh-client \
+    snapd \
     wget
 }
 
 install_chezmoi() {
-  task "Installing chezmoi ${CHEZMOI_VERSION}"
-  mkdir -p "${BIN_DIR}"
-  download https://get.chezmoi.io | sh -s -- -b "${BIN_DIR}" -t "v${CHEZMOI_VERSION}"
+  task "Installing chezmoi from the stable Snap channel"
+  if ! snap list chezmoi >/dev/null 2>&1; then
+    sudo snap install chezmoi --channel=latest/stable --classic
+  fi
+  "${CHEZMOI_BIN}" --version
 }
 
 update_or_initialize() {
-  chezmoi="${BIN_DIR}/chezmoi"
+  chezmoi="${CHEZMOI_BIN}"
 
   if [ -e "${SOURCE_DIR}" ]; then
     task "Updating existing dotfiles source state"
@@ -248,7 +238,7 @@ task "Preparing the Ubuntu 26.04 developer workstation"
 info "You may be prompted for your sudo password to install packages and set Zsh as your account shell."
 install_prerequisites
 install_chezmoi
-export PATH="${BIN_DIR}:${PATH}"
+export PATH="${HOME}/.local/bin:/snap/bin:${PATH}"
 update_or_initialize
 configure_zsh_account_shell
 print_next_steps

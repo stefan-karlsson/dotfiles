@@ -85,10 +85,8 @@ backup_count_after_idempotent_run="$(find "$(dirname "$storage_file")" -maxdepth
 
 running_home="${test_root}/running-home"
 mkdir -p "$running_home"
-if HOME="$running_home" XDG_CONFIG_HOME="$running_home/.config" PATH="$fake_bin:/usr/bin:/bin" FAKE_CODE_RUNNING=1 bash "$workspace_script" >"$running_home/output" 2>&1; then
-  printf 'error: workspace script modified trust storage while VS Code was running\n' >&2
-  exit 1
-fi
+HOME="$running_home" XDG_CONFIG_HOME="$running_home/.config" PATH="$fake_bin:/usr/bin:/bin" \
+  FAKE_CODE_RUNNING=1 bash "$workspace_script" >"$running_home/output" 2>&1
 grep -Fq 'VS Code is running' "$running_home/output"
 [[ ! -e "$running_home/repos" ]]
 

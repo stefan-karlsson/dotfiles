@@ -137,7 +137,11 @@ gpg() {
   local output_file=""
 
   if [[ " $* " == *" --show-keys "* ]]; then
-    grep -Fq 'valid-key' "${@: -1}" || return 1
+    case "$(cat "${@: -1}")" in
+      valid-key) printf 'pub:-:\n' ;;
+      expired-key) printf 'pub:e:\n' ;;
+      *) return 1 ;;
+    esac
     printf 'fpr:::::::::fixture-fingerprint:\n'
     return 0
   fi
@@ -170,6 +174,10 @@ configure_repository onepassword
 curl_count_after="$(wc -l < "$curl_log")"
 [[ "$curl_count_before" == "$curl_count_after" ]]
 
+printf 'expired-key\n' > "${repository_key_files[onepassword]}"
+configure_repository onepassword
+[[ "$(cat "${repository_key_files[onepassword]}")" == 'valid-key' ]]
+
 printf 'corrupt-key\n' > "${repository_key_files[onepassword]}"
 configure_repository onepassword
 curl_count_after_repair="$(wc -l < "$curl_log")"
@@ -179,6 +187,35 @@ expected_source="$(repository_source onepassword)"
 printf '# %s\n' "$expected_source" > "${repository_source_files[onepassword]}"
 configure_repository onepassword
 [[ "$(cat "${repository_source_files[onepassword]}")" == "$expected_source" ]]
+
+github_source="$test_root/sources/github-cli.sources"
+github_legacy_source="$test_root/sources/github-cli.list"
+repository_source_files[github_cli]="$github_source"
+repository_legacy_source_files[github_cli]="$github_legacy_source"
+repository_key_files[github_cli]="$test_root/keyrings/githubcli.gpg"
+repository_marker_files[github_cli]="$test_root/markers/github-cli-stable"
+repository_source github_cli '' deb > "$github_legacy_source"
+repository_source_is_compatible github_cli
+configure_repository github_cli
+[[ ! -e "$github_legacy_source" ]]
+repository_source_matches github_cli
+
+repository_source github_cli "${repository_uris[github_cli]}/" |
+  sed '/^Architectures:/d' > "$github_source"
+repository_source_is_compatible github_cli
+configure_repository github_cli
+repository_source_matches github_cli
+
+kubernetes_source="$test_root/sources/kubernetes.sources"
+repository_source_files[kubernetes]="$kubernetes_source"
+printf '%s\n' \
+  'Types: deb' \
+  'URIs: https://pkgs.k8s.io/core:/stable:/v1.36/deb/' \
+  'Suites: /' \
+  "Components: " \
+  'Signed-By: /etc/apt/keyrings/kubernetes-apt-keyring.gpg' \
+  > "$kubernetes_source"
+repository_source_is_compatible kubernetes
 
 dpkg-query() {
   if [[ "$1" == "-W" && "$*" == *'${db:Status-Status}'* ]]; then
@@ -253,14 +290,16 @@ grep -Fq 'dpkg could not finish installing 1password' "$test_root/interrupted.ou
 # the branch it was moved off still carries that branch's source file and its
 # package, and neither is the foreign installation the preflight looks for.
 profile_name=company
-forticlient_source="$test_root/sources/repo.fortinet.com.list"
+forticlient_source="$test_root/sources/repo.fortinet.com.sources"
+forticlient_legacy_source="$test_root/sources/repo.fortinet.com.list"
 repository_source_files[forticlient]="$forticlient_source"
+repository_legacy_source_files[forticlient]="$forticlient_legacy_source"
 repository_marker_files[forticlient]="$test_root/markers/forticlient-stable"
 repository_key_files[forticlient]="$test_root/keyrings/repo.fortinet.com.gpg"
 repository_key_fingerprints[forticlient]='fixture-fingerprint'
 mkdir -p "$(dirname "$forticlient_source")" "$(dirname "${repository_marker_files[forticlient]}")"
 touch "${repository_marker_files[forticlient]}"
-repository_source forticlient "${repository_superseded_uris[forticlient]}" > "$forticlient_source"
+repository_source forticlient 'https://repo.fortinet.com/repo/forticlient/8.0/ubuntu/' deb > "$forticlient_legacy_source"
 
 repository_source_is_superseded forticlient
 if repository_source_is_compatible forticlient; then
@@ -269,14 +308,12 @@ if repository_source_is_compatible forticlient; then
 fi
 repository_source_is_managed forticlient
 
-printf 'deb [arch=amd64] https://packages.example.invalid/forticlient stable non-free\n' \
-  > "$test_root/sources/foreign.list"
-repository_source_files[forticlient]="$test_root/sources/foreign.list"
+repository_source forticlient https://packages.example.invalid/forticlient > "$forticlient_source"
 if repository_source_is_superseded forticlient; then
   printf 'error: an unrelated apt source was read as a superseded branch\n' >&2
   exit 1
 fi
-repository_source_files[forticlient]="$forticlient_source"
+rm "$forticlient_source"
 
 dpkg-query() {
   # Only FortiClient is installed here, so the other repositories that record a
@@ -291,7 +328,7 @@ dpkg-query() {
   fi
 }
 apt-cache() {
-  printf 'forticlient | 7.2.14.1042 | %s stable/non-free amd64 Packages\n' \
+  printf 'forticlient | 7.4.9.1939 | %s stable/non-free amd64 Packages\n' \
     "${repository_uris[forticlient]}"
 }
 dpkg() {
@@ -302,6 +339,7 @@ dpkg() {
 fail_on_unmanaged_repository forticlient
 
 configure_repository forticlient
+[[ ! -e "$forticlient_legacy_source" ]]
 [[ "$(cat "$forticlient_source")" == "$(repository_source forticlient)" ]]
 
 # Once the pinned branch is enrolled, a version it does not carry is a foreign
@@ -322,8 +360,17 @@ grep -Fqx 'purge --yes forticlient' "$apt_get_log"
 
 # The pinned branch's own version is left alone, so a later apply is not a
 # reinstall of what is already there.
-forticlient_installed_version=7.2.14.1042
+forticlient_installed_version=7.4.9.1939
 : > "$apt_get_log"
+remove_superseded_repository_packages
+[[ ! -s "$apt_get_log" ]]
+
+# An older client can upgrade in place without a purge.
+forticlient_installed_version=7.2.14.1042
+repository_source forticlient 'https://repo.fortinet.com/repo/forticlient/7.2/ubuntu/' > "$forticlient_source"
+repository_source_is_superseded forticlient
+fail_on_unmanaged_repository forticlient
+configure_repository forticlient
 remove_superseded_repository_packages
 [[ ! -s "$apt_get_log" ]]
 

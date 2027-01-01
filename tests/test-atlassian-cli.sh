@@ -20,7 +20,7 @@ test_assert_file_contains 'https://acli.atlassian.com/linux/deb' "$installer"
 test_assert_file_contains 'https://acli.atlassian.com/gpg/public-key.asc' "$installer"
 test_assert_file_contains 'A99C71D268433EDC13CC885FFA73568DB7ADDBBB' "$installer"
 test_assert_file_contains '/etc/apt/keyrings/acli-archive-keyring.gpg' "$installer"
-test_assert_file_contains '/etc/apt/sources.list.d/acli.list' "$installer"
+test_assert_file_contains '[atlassian_cli]="/etc/apt/sources.list.d/acli.sources"' "$installer"
 test_assert_file_contains '"acli|company"' "$installer"
 
 # The unofficial jira-cli is not what this installs, under any name.

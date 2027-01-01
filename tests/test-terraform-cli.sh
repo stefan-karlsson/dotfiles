@@ -19,7 +19,7 @@ test_assert_file_contains 'https://apt.releases.hashicorp.com' "$installer"
 test_assert_file_contains 'https://apt.releases.hashicorp.com/gpg' "$installer"
 test_assert_file_contains 'D55C0D1AC78A8D8126CB631CFC9CA96ACA026560' "$installer"
 test_assert_file_contains '[hashicorp]="/usr/share/keyrings/hashicorp-archive-keyring.gpg"' "$installer"
-test_assert_file_contains '[hashicorp]="/etc/apt/sources.list.d/hashicorp.list"' "$installer"
+test_assert_file_contains '[hashicorp]="/etc/apt/sources.list.d/hashicorp.sources"' "$installer"
 
 # The channel is published per Ubuntu codename, and this release's codename is the
 # suite the source file names.

@@ -21,7 +21,9 @@ grep -Fq '"qt6-wayland|default"' "$installer"
 grep -Fq '"dotnet-sdk-10.0|default"' "$installer"
 grep -Fq '"tmux|default"' "$installer"
 grep -Fq '"wl-clipboard|default"' "$installer"
-grep -Fq '"snapd|company"' "$installer"
+grep -Fq '"snapd|default"' "$installer"
+grep -Fq '"slack-desktop|company"' "$installer"
+grep -Fq 'https://packagecloud.io/slacktechnologies/slack/debian/' "$installer"
 grep -Fq '"forticlient|company"' "$installer"
 grep -Fq '"spotify"' "$installer"
 # Spotify belongs to the private profile overlay, channel and package alike, so
@@ -41,8 +43,8 @@ grep -Fq 'http://debian.usebruno.com/' "$installer"
 grep -Fq 'https://apt.releases.hashicorp.com' "$installer"
 # FortiClient is pinned to the branch the company EMS manages, and the branch it
 # was moved off is kept so an apply can replace what that branch installed.
-grep -Fq 'https://repo.fortinet.com/repo/forticlient/7.2/ubuntu/' "$installer"
-grep -Fq '[forticlient]="https://repo.fortinet.com/repo/forticlient/8.0/ubuntu/"' "$installer"
+grep -Fq '[forticlient]="https://repo.fortinet.com/repo/forticlient/7.4/ubuntu/"' "$installer"
+grep -Fq '[forticlient]="https://repo.fortinet.com/repo/forticlient/8.0/ubuntu/ https://repo.fortinet.com/repo/forticlient/7.2/ubuntu/"' "$installer"
 grep -Fq 'remove_superseded_repository_packages' "$installer"
 
 # The Intune Portal and the Edge it depends on belong to the company laptop only.
@@ -63,7 +65,7 @@ grep -Fq '[microsoft_edge]="/usr/share/keyrings/microsoft-edge.gpg"' "$installer
 # Microsoft's Ubuntu channel also carries kubectl, so either enrolled channel may
 # supply it, and the apt pin that briefly held it to one of them is removed.
 grep -Fq '[kubernetes]="true"' "$installer"
-grep -Fq '[kubernetes]="/etc/apt/preferences.d/kubernetes.pref"' "$installer"
+grep -Fq '[kubernetes]="/etc/apt/sources.list.d/kubernetes.list /etc/apt/preferences.d/kubernetes.pref"' "$installer"
 # Microsoft's own installer, and Edge's postinstall script, enroll these channels
 # as .list files, which apt reads alongside the managed sources.
 grep -Fq '[microsoft_prod]="/etc/apt/sources.list.d/microsoft-prod.list"' "$installer"
@@ -94,6 +96,7 @@ sed \
   -e "s|/etc/apt/sources.list.d/vscode.sources|$test_root/etc/apt/sources.list.d/vscode.sources|" \
   -e "s|/etc/apt/sources.list.d/google-chrome.sources|$test_root/etc/apt/sources.list.d/google-chrome.sources|" \
   -e "s|/etc/apt/sources.list.d/github-cli.list|$test_root/etc/apt/sources.list.d/github-cli.list|" \
+  -e "s|/etc/apt/sources.list.d/github-cli.sources|$test_root/etc/apt/sources.list.d/github-cli.sources|" \
   -e "s|/etc/apt/sources.list.d/1password.sources|$test_root/etc/apt/sources.list.d/1password.sources|" \
   -e "s|/var/lib/chezmoi/vscode-stable|$test_root/vscode-stable|" \
   -e "s|/var/lib/chezmoi/google-chrome-stable|$test_root/google-chrome-stable|" \

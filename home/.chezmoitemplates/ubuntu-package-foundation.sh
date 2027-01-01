@@ -91,7 +91,7 @@ declare -A repository_source_suites=(
 )
 declare -A repository_components=(
 {{- range .packages.ubuntu.repositories }}
-  [{{ .name }}]={{ .components | default "main" | quote }}
+  [{{ .name }}]={{ .components | quote }}
 {{- end }}
 )
 declare -A repository_marker_files=(
@@ -260,7 +260,7 @@ package_has_running_process() {
 # moved off, which is the only field such a branch changes.
 repository_source() {
   local repository_name="$1"
-  local source_format="${repository_source_formats[$repository_name]}"
+  local source_format="${3:-${repository_source_formats[$repository_name]}}"
   local key_file="${repository_key_files[$repository_name]}"
   local repository_uri="${2:-${repository_uris[$repository_name]}}"
 
@@ -316,10 +316,24 @@ repository_source_matches() {
   repository_source_has_expected_content "$1"
 }
 
+repository_existing_source_file() {
+  local repository_name="$1"
+  local source_file="${repository_source_files[$repository_name]}"
+  local legacy_file="${source_file%.sources}.list"
+
+  if [[ ! -e "${source_file}" && "${source_file}" == *.sources && -f "${legacy_file}" &&
+    " ${repository_legacy_source_files[$repository_name]} " == *" ${legacy_file} "* ]]; then
+    printf '%s\n' "${legacy_file}"
+  else
+    printf '%s\n' "${source_file}"
+  fi
+}
+
 repository_source_is_compatible() {
   local repository_name="$1"
   local repository_uri="${2:-${repository_uris[$repository_name]}}"
-  local source_file="${repository_source_files[$repository_name]}"
+  local source_file
+  local source_format="${repository_source_formats[$repository_name]}"
   local expected_source
   local existing_source
   local source_without_comments
@@ -328,8 +342,12 @@ repository_source_is_compatible() {
   local architecture
   local normalized_source
 
+  source_file="$(repository_existing_source_file "${repository_name}")"
   [[ -f "${source_file}" ]] || return 1
-  expected_source="$(repository_source "${repository_name}" "${repository_uri}")"
+  if [[ "${source_file}" != "${repository_source_files[$repository_name]}" ]]; then
+    source_format=deb
+  fi
+  expected_source="$(repository_source "${repository_name}" "${repository_uri}" "${source_format}")"
   existing_source="$(cat "${source_file}")"
   # A repeated field is dropped along with the comments. Edge's own generator
   # writes Architectures twice, and apt reads that stanza as a single field.
@@ -337,22 +355,32 @@ repository_source_is_compatible() {
     sed '/^[[:space:]]*#/d;/^[[:space:]]*X-[^:]*:[[:space:]]*/d;/^[[:space:]]*$/d' "${source_file}" |
       awk '!seen[$0]++'
   )"
-  [[ "${existing_source}" == "${expected_source}" ]] ||
-    [[ "${existing_source}" == "# ${expected_source}" ]] ||
-    [[ "${source_without_comments}" == "${expected_source}" ]] || {
-      [[ "${repository_source_formats[$repository_name]}" == "deb822" ]] || return 1
-      expected_architectures="${repository_source_architectures[$repository_name]}"
-      actual_architectures="$(awk -F: '$1 == "Architectures" { sub(/^[[:space:]]*/, "", $2); print $2 }' <<<"${source_without_comments}")"
-      [[ -n "${expected_architectures}" && -n "${actual_architectures}" ]] || return 1
-      for architecture in ${actual_architectures}; do
-        [[ " ${expected_architectures} " == *" ${architecture} "* ]] || return 1
-      done
-      normalized_source="$(awk -v expected="${expected_architectures}" '
-        /^Architectures:[[:space:]]*/ { print "Architectures: " expected; next }
-        { print }
-      ' <<<"${source_without_comments}")"
-      [[ "${normalized_source}" == "${expected_source}" ]]
-    }
+  if [[ "${existing_source}" == "${expected_source}" ||
+    "${existing_source}" == "# ${expected_source}" ||
+    "${source_without_comments}" == "${expected_source}" ]]; then
+    return 0
+  fi
+  [[ "${source_format}" == "deb822" ]] || return 1
+
+  # apt modernize-sources adds a trailing slash and drops the arch option.
+  source_without_comments="$(awk -v uri="${repository_uri}" '
+    uri !~ /\/$/ && $0 == "URIs: " uri "/" { print "URIs: " uri; next }
+    { print }
+  ' <<<"${source_without_comments}")"
+  expected_architectures="${repository_source_architectures[$repository_name]}"
+  actual_architectures="$(awk -F: '$1 == "Architectures" { sub(/^[[:space:]]*/, "", $2); print $2 }' <<<"${source_without_comments}")"
+  if [[ -z "${actual_architectures}" ]]; then
+    [[ "${source_without_comments}" == "$(sed '/^Architectures:/d' <<<"${expected_source}")" ]]
+    return
+  fi
+  for architecture in ${actual_architectures}; do
+    [[ " ${expected_architectures} " == *" ${architecture} "* ]] || return 1
+  done
+  normalized_source="$(awk -v expected="${expected_architectures}" '
+    /^Architectures:[[:space:]]*/ { print "Architectures: " expected; next }
+    { print }
+  ' <<<"${source_without_comments}")"
+  [[ "${normalized_source}" == "${expected_source}" ]]
 }
 
 # A repository pinned to one branch of a vendor's channel names its superseded
@@ -421,7 +449,13 @@ repository_key_is_valid() {
   local expected_fingerprints=()
 
   [[ -s "${key_file}" ]] || return 1
-  fingerprints="$(gpg --batch --quiet --show-keys --with-colons "${key_file}" 2>/dev/null | awk -F: '$1 == "fpr" { print $10 }')" || return 1
+  # A renewed key can keep the same fingerprint as the expired copy.
+  fingerprints="$(gpg --batch --quiet --show-keys --with-colons "${key_file}" 2>/dev/null |
+    awk -F: '
+      $1 == "pub" { primary_expired = ($2 == "e"); key_expired = primary_expired }
+      $1 == "sub" { key_expired = primary_expired || ($2 == "e") }
+      $1 == "fpr" && !key_expired { print $10 }
+    ')" || return 1
   read -r -a expected_fingerprints <<< "${repository_key_fingerprints[$repository_name]}"
   for expected_fingerprint in "${expected_fingerprints[@]}"; do
     grep -Fqx "${expected_fingerprint}" <<<"${fingerprints}" && return 0
@@ -474,7 +508,6 @@ repository_has_installed_command() {
 
 fail_on_unmanaged_repository() {
   local repository_name="$1"
-  local source_file="${repository_source_files[$repository_name]}"
   local marker_file="${repository_marker_files[$repository_name]}"
   local label="${repository_labels[$repository_name]}"
   local package_name
@@ -494,7 +527,7 @@ fail_on_unmanaged_repository() {
   fi
 
   if repository_has_installed_package "${repository_name}" && [[ ! -e "${marker_file}" && "${repository_adopt_existing[$repository_name]}" == "true" ]]; then
-    [[ -f "${source_file}" ]] || {
+    [[ -f "$(repository_existing_source_file "${repository_name}")" ]] || {
       printf 'error: %s is installed without its official apt repository; migrate it before continuing\n' "${label}" >&2
       return 1
     }
@@ -591,13 +624,17 @@ configure_repository() {
   local marker_file="${repository_marker_files[$repository_name]}"
   local expected_source
   local existing_source=""
+  local existing_source_file
 
   expected_source="$(repository_source "${repository_name}")"
+  existing_source_file="$(repository_existing_source_file "${repository_name}")"
   if [[ -e "${source_file}" ]]; then
     existing_source="$(cat "${source_file}")"
+  fi
+  if [[ -e "${existing_source_file}" ]]; then
     if ! repository_source_is_compatible "${repository_name}"; then
       repository_source_is_superseded "${repository_name}" || {
-        printf 'error: %s is not the expected official apt repository\n' "${source_file}" >&2
+        printf 'error: %s is not the expected official apt repository\n' "${existing_source_file}" >&2
         return 1
       }
       printf 'Moving %s onto the pinned %s channel\n' \
