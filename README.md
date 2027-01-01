@@ -56,6 +56,11 @@ JetBrains' official stable Snap channel; FortiClient uses Fortinet's official
 signed apt repository. Applying a profile never removes applications installed
 by another profile.
 
+Docker Engine starts at boot and serves the `default` context. Start Docker
+Desktop from the application menu when you need its separate `desktop-linux`
+context. Docker Desktop selects that context on startup and restores the
+previous context when it shuts down.
+
 FortiClient tracks the latest stable package on the newest branch verified with
 the company FortiClient EMS, currently 7.4. APT installs patch updates from that
 branch. When moving a newer client back to the supported branch, chezmoi purges
